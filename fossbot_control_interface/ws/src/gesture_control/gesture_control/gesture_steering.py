@@ -36,6 +36,7 @@ def classify_gesture(landmarks):
         dx = landmarks[THUMB_TIP].x - landmarks[INDEX_MCP].x
         if abs(dx) > 0.1:
             return "left" if dx < 0 else "right"
+    # additional gesture command 
     if index and not(middle or ring or pinky):
         dx = landmarks[INDEX_TIP].x - landmarks[INDEX_MCP].x
         if abs(dx) > 0.1:
@@ -44,10 +45,10 @@ def classify_gesture(landmarks):
             return "forward"
     if index and (middle or ring) and not pinky:
         return "fast-forward"
-    if fingers_extened:
-        return "back"
     if pinky and not(index or middle or ring):
         return "spin-fast"
+    if fingers_extened:
+        return "back"
     return "stop"
 
 
@@ -98,12 +99,14 @@ class GestureSteering(Node):
         self.camera_frame = None
 
     def disp(self):
+        # creating basic cv window
         cv2.namedWindow(
             'Gesture recognition',
             cv2.WINDOW_GUI_NORMAL | cv2.WINDOW_AUTOSIZE
         )
         try:
             while rclpy.ok():
+                # refreshing the image in the window
                 rclpy.spin_once(self, timeout_sec=0.01)
                 if self.camera_frame is not None and self.camera_frame.size > 0:
                     # cv2.imshow('image', self.camera_image)
@@ -122,6 +125,7 @@ class GestureSteering(Node):
                     cv2.putText(frame, gesture, (10, 40),
                                 cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 255, 0), 2)
                     cv2.imshow("Gesture recognition", frame)
+                # managing closing the window
                 key = cv2.waitKey(1)
                 if key == 27 or cv2.getWindowProperty('Gesture recognition', cv2.WND_PROP_VISIBLE) < 1:
                     break
@@ -135,6 +139,7 @@ class GestureSteering(Node):
         except CvBridgeError as e:
             self.get_logger().error(f'Failed to process image: {e}')
 
+    #points on th efingers on the camera view
     def draw_landmarks(self, frame, landmarks):
         h, w = frame.shape[:2]
         for lm in landmarks:

@@ -28,7 +28,8 @@ class DispCamera(Node):
                 rclpy.spin_once(self, timeout_sec=0.01)
                 if self.camera_image is not None and self.camera_image.size > 0:
                     cv.imshow('Camera view', self.camera_image)
-                key = cv.waitKey(20)
+                # managing closing the window
+                key = cv.waitKey(1)
                 if key == 27 or cv.getWindowProperty('Camera view', cv.WND_PROP_VISIBLE) < 1:
                     break
         finally:

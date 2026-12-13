@@ -31,6 +31,7 @@ class LivePlotter(Node):
         # First we have to create plots without any data
         self.lidar_points = self.ax_lidar.scatter([], [], label='Lidar')
         self.position_point = self.ax_lidar.scatter([], [], marker='s')
+        # robot itself, as a single point in the middle
         self.position_point.set_offsets((0,0))
         # Customizing plots
         self.ax_lidar.set_title("Lidar data")
@@ -46,6 +47,7 @@ class LivePlotter(Node):
             self.ranges = msg.ranges
             self.range_min = msg.range_min
             self.range_max = msg.range_max
+            # computing angles of measurements
             self.angles = [
                 msg.angle_min + i*msg.angle_increment + math.pi/2
                 for i in range(len(msg.ranges))
@@ -53,6 +55,7 @@ class LivePlotter(Node):
 
     def update(self, _frame):
         with self.data_lock:
+            # creating array with lidar ranges that are valid, that means there are in valid range between range_min and range_max
             points = [
                 (r * math.cos(a), r * math.sin(a))
                 for r, a in zip(self.ranges, self.angles)
@@ -71,10 +74,11 @@ class LivePlotter(Node):
 def main(args=None):
     rclpy.init(args=args)
     plotter = LivePlotter()
+    # subscription for lidar topic is run in a thread, because on the main thread is plotting
     ros_thread = threading.Thread(target=rclpy.spin, args=(plotter,), daemon=True)
     ros_thread.start()
     try:
-        plt.show()
+        plt.show() # main thread
     finally:
         plotter.destroy_node()
         rclpy.shutdown()

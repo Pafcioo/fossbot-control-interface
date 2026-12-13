@@ -25,7 +25,7 @@ class LivePlotter(Node):
         self.timestamp = deque(maxlen=1000)
         self.pos_buffer = deque(maxlen=1000)
         self.vel_buffer = deque(maxlen=1000)
-        self.min_visual_change = 0.0001
+        self.min_visual_change = 0.0001 # prevents displaying at the beginning very small values like 0.00001
         
         self.fig, (self.ax_pos, self.ax_vel) = plt.subplots(2, 1, sharex=True, layout="constrained")
         self.fig.canvas.manager.set_window_title("Position and velocity")
@@ -51,6 +51,7 @@ class LivePlotter(Node):
         elapsed_time = time.monotonic() - self.start_time
         with self.data_lock:
             self.timestamp.append(elapsed_time)
+            # also, preventing from dispalying very minor changes like 1e_-10
             position_x = msg.pose.pose.position.x
             if self.pos_buffer and abs(position_x - self.pos_buffer[-1]) <= self.min_visual_change:
                 position_x = self.pos_buffer[-1]
@@ -82,6 +83,7 @@ class LivePlotter(Node):
 def main(args=None):
     rclpy.init(args=args)
     plotter = LivePlotter()
+    # ros subscription is run in a second thread
     ros_thread = threading.Thread(target=rclpy.spin, args=(plotter,), daemon=True)
     ros_thread.start()
     try:

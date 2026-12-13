@@ -21,6 +21,7 @@ class WindowControl(Node):
 
     def disp(self):
         img = np.zeros((self.window_height, self.window_width, 3), np.uint8)
+        # line that divides area into two different commands: forward nad backwards
         cv.line(img, (0, round(self.window_height/2)), (self.window_width, round(self.window_height/2)), (255, 0, 0), self.line_thickness)
         cv.namedWindow(
             'Fossbot velocity control',
@@ -36,6 +37,7 @@ class WindowControl(Node):
         finally:
             cv.destroyAllWindows()
 
+    # function that is run when clicking the mouse button and it sends twist message
     def click_event(self, event, x, y, flags, user_data):
         if event == cv.EVENT_LBUTTONDOWN:
             msg = Twist()

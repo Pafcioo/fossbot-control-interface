@@ -14,29 +14,23 @@ def generate_launch_description():
     camera_source = LaunchConfiguration('camera_source')
 
     window_control = Node(
-        # The package where the node is located
         package='window_cmd_vel_pub',
-
-        # The executable name of the node
-        # (from the entry_points in setup.py)
         executable='window_control',
-
-        # The name of the node 
-        # (important if you want to run the same node
-        # multiple times with different parameters)
         name='window_control_node',
-
+        # ParameterValue is used to explicitly declare that the parameter is int, not string
         parameters = [{
             'window_width' : ParameterValue(window_width, value_type=int),
             'window_height' : ParameterValue(window_height, value_type=int),
             'line_thickness' : ParameterValue(line_thickness, value_type=int)
         }],
+        #  kind of a switch between manual option or gesture
         condition=IfCondition(EqualsSubstitution(steering_mode, 'manual'))
     )
     camera = Node(
         package = 'display_interface',
         executable = 'camera',
         name = 'camera_node',
+        # parameter for camera source, so it can be a camera from laptop or robot
         parameters = [{
             'camera_source' : camera_source
         }]
