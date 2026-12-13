@@ -11,10 +11,9 @@ from rclpy.executors import SingleThreadedExecutor
 from rclpy.node import Node
 
 
-# class SerialReader from https://www.pyserial.com/docs/performance/threading site
 class LivePlotter(Node):
     def __init__(self):
-        super().__init__('live_plotter')
+        super().__init__('odometry_plotter')
         self.data_lock = threading.Lock()
         self.pos_sub = self.create_subscription(
             Odometry,
@@ -26,12 +25,13 @@ class LivePlotter(Node):
         self.timestamp = deque(maxlen=1000)
         self.pos_buffer = deque(maxlen=1000)
         self.vel_buffer = deque(maxlen=1000)
-        self.min_visual_change = 0.0001
+        self.min_visual_change = 0.0001 # prevents displaying at the beginning very small values like 0.00001
         
         self.fig, (self.ax_pos, self.ax_vel) = plt.subplots(2, 1, sharex=True, layout="constrained")
+        self.fig.canvas.manager.set_window_title("Position and velocity")
         # First we have to create plots without any data
-        self.pos_line, = self.ax_pos.plot([], [])
-        self.vel_line, = self.ax_vel.plot([], [])
+        self.pos_line, = self.ax_pos.plot([], [], label='Position x')
+        self.vel_line, = self.ax_vel.plot([], [], label='Velocity x')
         # Customizing plots
         self.ax_pos.set_ylabel("Position x [m]")
         self.ax_pos.set_title("X-component of the robot position")
@@ -51,6 +51,7 @@ class LivePlotter(Node):
         elapsed_time = time.monotonic() - self.start_time
         with self.data_lock:
             self.timestamp.append(elapsed_time)
+            # also, preventing from dispalying very minor changes like 1e_-10
             position_x = msg.pose.pose.position.x
             if self.pos_buffer and abs(position_x - self.pos_buffer[-1]) <= self.min_visual_change:
                 position_x = self.pos_buffer[-1]
@@ -82,6 +83,7 @@ class LivePlotter(Node):
 def main(args=None):
     rclpy.init(args=args)
     plotter = LivePlotter()
+    # ros subscription is run in a second thread
     ros_thread = threading.Thread(target=rclpy.spin, args=(plotter,), daemon=True)
     ros_thread.start()
     try:

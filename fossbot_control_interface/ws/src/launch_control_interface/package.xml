@@ -9,6 +9,7 @@
 
   <exec_depend>display_interface</exec_depend>
   <exec_depend>window_cmd_vel_pub</exec_depend>
+  <exec_depend>gesture_control</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
 

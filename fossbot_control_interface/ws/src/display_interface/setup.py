@@ -11,7 +11,7 @@ setup(
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
     ],
-    install_requires=['setuptools', 'matplotlib'],
+    install_requires=['setuptools'],
     zip_safe=True,
     maintainer='pawel-zawalniak',
     maintainer_email='pzawalniak@gmail.com',
@@ -25,7 +25,8 @@ setup(
     entry_points={
         'console_scripts': [
             'camera = display_interface.disp_camera_image:main',
-            'plot = display_interface.plot_values_live:main',
+            'odom = display_interface.odometry_plot_live:main',
+            'lidar = display_interface.lidar_plot_live:main',
         ],
     },
 )

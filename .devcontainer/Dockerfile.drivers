@@ -18,19 +18,12 @@ RUN apt-get update && apt-get install -y \
     python3-pip \
     ros-jazzy-ros2-controllers \
     ros-jazzy-ros2-control \
-    ros-jazzy-navigation2 \
-    ros-jazzy-nav2-bringup \
-    ros-jazzy-slam-toolbox \
     ros-jazzy-teleop-twist-keyboard \
     ros-jazzy-twist-mux \
     ros-jazzy-joint-state-publisher \
     ros-jazzy-ros-gz \
     ros-jazzy-ros-gz-sim \
     ros-jazzy-ros-gz-bridge \
-    ros-jazzy-realsense2-description \
-    ros-jazzy-realsense2-camera \
-    ros-jazzy-sick-safetyscanners2 \
-    ros-jazzy-sick-safetyscanners2-interfaces \
     ros-jazzy-usb-cam \
     && rm -rf /var/lib/apt/lists/*
 

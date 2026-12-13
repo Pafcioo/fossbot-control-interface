@@ -19,11 +19,6 @@ RUN apt-get update && apt-get install -y \
     ros-jazzy-teleop-twist-keyboard \
     && rm -rf /var/lib/apt/lists/*
 
-# NVIDIA EGL ICD - fixes the black Gazebo window on Optimus setups
-RUN mkdir -p /usr/share/glvnd/egl_vendor.d && \
-    printf '%s' '{"file_format_version":"1.0.0","ICD":{"library_path":"libEGL_nvidia.so.0"}}' \
-    > /usr/share/glvnd/egl_vendor.d/10_nvidia.json
-
 # Non-root user matching the host user (UID/GID passed in by build_image.sh), so files
 # created in the mounted workspace are owned by the host user instead of root
 ARG USERNAME=fossbot
@@ -44,20 +39,22 @@ COPY --chown=$USER_UID:$USER_GID ws /fossbot_control_interface_ros2/ws
 RUN chown $USER_UID:$USER_GID /fossbot_control_interface_ros2
 
 # Install system dependencies of the workspace (needs root)
-RUN source /opt/ros/jazzy/setup.bash && \
+RUN apt-get update && \
+    source /opt/ros/jazzy/setup.bash && \
     rosdep update && \
-    rosdep install --from-paths /fossbot_control_interface_ros2/ws/src --ignore-src -r -y || true
+    rosdep install --from-paths /fossbot_control_interface_ros2/ws/src --ignore-src -r -y && \
+    pip install --no-cache-dir --break-system-packages "numpy<2" mediapipe && \
+    pip uninstall -y --break-system-packages opencv-python matplotlib && \
+    apt-get install -y --reinstall python3-matplotlib python3-opencv && \
+    rm -rf /var/lib/apt/lists/*
 
 # Everything below runs as the user
 USER $USERNAME
 WORKDIR /fossbot_control_interface_ros2/ws
 
-RUN rosdep update
+RUN wget -O ~/hand_landmarker.task https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
 
-# pre-cache the Depot world from Gazebo Fuel (so depot.sdf loads offline); cached in ~/.gz
-RUN source /opt/ros/jazzy/setup.bash && \
-    gz fuel download -u https://fuel.gazebosim.org/1.0/OpenRobotics/models/Depot \
-    || echo "WARNING: Depot model not pre-cached (no internet at build time); it will download on first launch."
+RUN rosdep update
 
 # Build the workspace using colcon
 RUN source /opt/ros/jazzy/setup.bash && colcon build --symlink-install
