@@ -48,7 +48,7 @@ The repository includes the [FOSSBotEduSim](https://github.com/<user>/FOSSBotEdu
 ### Clone the GitHub repository 
 
 ```bash
-git clone --recurse-submodules https://github.com/Pafcioo/ros2-laboratory-project.git
+git clone --recurse-submodules https://github.com/Pafcioo/fossbot-control-interface.git
 ```
 > [!WARNING]
 > `--recurse-submodules` in this instance is essential to run the simulator with the FOSSBot
